@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>RCA Timeline + 5 Why Tool — Veritas Reliability</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  /* Compact CSS so file is standalone */
+  body{font-family:Arial,Helvetica,sans-serif;max-width:1000px;margin:28px auto;color:#000;background:#fff}
+  h2{margin-bottom:8px}
+  .card{border:1px solid #000;border-radius:10px;padding:18px;margin-top:16px;background:#fff}
+  button{background:#C2965B;color:#000;border:none;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;margin:6px}
+  .header{background:#000;color:#fff;padding:8px;border-radius:6px;font-weight:700;text-align:center;margin-bottom:10px}
+  textarea{width:100%;min-height:64px;border:1px solid #cbd5e1;border-radius:6px;padding:8px;box-sizing:border-box;font-family:inherit}
+  .flex{display:flex;gap:12px;flex-wrap:wrap}
+  label{font-weight:700}
+</style>
+</head>
+<body>
+<h2>Root Cause Analysis — Veritas Reliability</h2>
+
+<div class="card" id="timelineCard">
+  <div class="header">Event Timeline</div>
+  <div class="flex">
+    <button id="exportPDF">Download RCA as PDF</button>
+    <button id="runCompute">Run Analysis (Server)</button>
+  </div>
+
+  <div style="margin-top:12px">
+    <label>Failure / Defect (Event 0)</label>
+    <textarea id="failureDesc" placeholder="Describe failure or defect..."></textarea>
+  </div>
+</div>
+
+<div class="card">
+  <div class="header">Event Details</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+    <div><label>Date</label><input id="d" type="date" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+    <div><label>Time</label><input id="t" type="time" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+    <div><label>Plant / Unit ID</label><input id="unit" type="text" placeholder="e.g. TC03 Conveyor" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+    <div><label>Duration (hrs)</label><input id="dur" type="number" step="0.1" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="header">Problem / 5 Whys</div>
+  <div style="margin-top:10px">
+    <textarea id="problem" placeholder="Describe the problem or defect..."></textarea>
+  </div>
+</div>
+
+<div class="card" style="text-align:center;font-size:13px;color:#444">
+  This page is designed to be hosted privately and embedded in your WordPress site via an &lt;iframe&gt;.  
+  Visitors who view your WordPress page won't see this file's source, they only see the iframe.
+</div>
+
+<script>
+/* === Minimal client-side behavior === */
+/* PDF export (simple) */
+document.getElementById('exportPDF').addEventListener('click', async () => {
+  try {
+    // Keep PDF export client-side (html2canvas/jsPDF loaded remotely if needed).
+    // For simplicity here we create a text blob with contents.
+    const failure = document.getElementById('failureDesc').value || '';
+    const problem = document.getElementById('problem').value || '';
+    const unit = document.getElementById('unit').value || '';
+    const json = { failure, problem, unit, date:document.getElementById('d').value, time:document.getElementById('t').value, duration:document.getElementById('dur').value };
+    const blob = new Blob([JSON.stringify(json, null, 2)], {type:'application/json'});
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = u; a.download = 'RCA_export.json'; a.click(); URL.revokeObjectURL(u);
+  } catch(e){ alert('PDF/export failed: '+e.message); }
+});
+
+/* === Run Analysis (server) - for Option 1 this will call your private hosted URL === */
+async function runCompute() {
+  const failureText = document.getElementById("failureDesc").value.trim();
+  if (!failureText) return alert("Please describe the failure or defect first.");
+
+  // --- EDIT THIS to your private host URL after deploy ---
+  // Example (Netlify): https://your-site.netlify.app/api/compute  (for static site there is no API; this is placeholder)
+  // For Option 1 (iframe-only), we actually keep everything client-side OR call a server if you later add one.
+  // To keep it simple now, we'll produce a friendly local analysis response so the user sees immediate value.
+  try {
+    // SIMPLE local "analysis response" placeholder (no IP exposure needed)
+    const summary = `Quick analysis (local): "${failureText.slice(0,200)}" — suggested action: capture more details, assign action, investigate root cause.`;
+    // Show results in a modal-like alert (replace later with server call if you deploy backend)
+    alert(summary);
+  } catch (err) {
+    alert('Analysis error: ' + err.message);
+  }
+}
+
+document.getElementById('runCompute').addEventListener('click', runCompute);
+
+/* Note:
+   - If later you add a protected backend, replace the runCompute() body with a fetch() call to your backend URL.
+   - For now this file runs entirely in-browser and is ready to host.
+*/
+</script>
+</body>
+</html>
